@@ -24,7 +24,9 @@ locals {
   # local to create a map of tags to be applied to EC2 instance by merging the default tags with the user provided tags
   tags = ({
     application = var.application
+    application_code = var.application_code
     environment = var.environment
+    environment_code = var.environment_code
     project     = var.project
     backup      = var.backup
     owner       = var.owner
@@ -137,7 +139,7 @@ resource "aws_instance" "this" {
   }
 
   tags = merge({
-    Name = upper("${var.environment}-${var.project}-${var.application}-${format("%02d", count.index + 1)}")
+    Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-${format("%02d", count.index + 1)}")
   }, var.tags, local.tags)
 
   root_block_device {
@@ -147,7 +149,7 @@ resource "aws_instance" "this" {
     volume_size           = var.os_disk_size
 
     tags = merge({
-      Name = upper("${var.environment}-${var.project}-${var.application}-osdisk")
+      Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-osdisk")
     }, local.tags, var.tags)
   }
 
