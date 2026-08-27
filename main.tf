@@ -5,6 +5,7 @@
 #-------------------------------------------------EC2 Instance Module-------------------------------------------------#
 
 data "aws_ami" "this" {
+  count       = var.ami_id == null ? 1 : 0
   most_recent = true
 
   filter {
@@ -17,21 +18,21 @@ data "aws_ami" "this" {
     values = ["hvm"]
   }
 
-  owners = ["277802554635"] # Image Factory Account
+  owners = [var.ami_owner]
 }
 #local for tags to be applied to EC2 instance
 locals {
   # local to create a map of tags to be applied to EC2 instance by merging the default tags with the user provided tags
   tags = ({
-    application = var.application
+    application      = var.application
     application_code = var.application_code
-    environment = var.environment
+    environment      = var.environment
     environment_code = var.environment_code
-    project     = var.project
-    backup      = var.backup
-    owner       = var.owner
-    app_owner   = var.app_owner
-    description = var.description
+    project          = var.project
+    backup           = var.backup
+    owner            = var.owner
+    app_owner        = var.app_owner
+    description      = var.description
   })
 
   # local to determine the instance role based on the provided instance_role variable
@@ -112,7 +113,7 @@ locals {
 }
 
 resource "aws_instance" "this" {
-  ami                    = data.aws_ami.this.id
+  ami                    = var.ami_id != null ? var.ami_id : data.aws_ami.this[0].id
   instance_type          = var.instance_type
   iam_instance_profile   = local.instance_role
   subnet_id              = local.selected_subnet_id

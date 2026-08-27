@@ -16,17 +16,46 @@ variable "ami_name" {
   description = "AMI Name"
   type        = string
   default     = "ubuntu"
+
+  validation {
+    condition = (
+      var.ami_id != null ||
+      var.ami_name != null
+    )
+
+    error_message = "ami_name must be provided when ami_id is not specified."
+  }
 }
 
-# variable "os" {
-#   description = "Operating System"
-#   type        = string
+variable "ami_id" {
+  description = "AMI ID to use for the EC2 instance. If provided, AMI lookup is skipped."
+  type        = string
+  default     = null
 
-#   validation {
-#     condition     = contains(["ubuntu22", "ubuntu24", "ubuntu26"], var.os)
-#     error_message = "Invalid OS."
-#   }
-# }
+  validation {
+    condition = (
+      var.ami_id == null ||
+      can(regex("^ami-[0-9a-fA-F]+$", var.ami_id))
+    )
+
+    error_message = "ami_id must be a valid AWS AMI ID."
+  }
+}
+
+variable "ami_owner" {
+  description = "AWS account ID that owns the AMI. Used only when ami_id is not provided."
+  type        = string
+  default     = null
+
+  validation {
+    condition = (
+      var.ami_owner == null ||
+      can(regex("^[0-9]{12}$", var.ami_owner))
+    )
+
+    error_message = "ami_owner must be a valid 12-digit AWS account ID."
+  }
+}
 
 variable "application" {
   description = "Application tag value for the EC2 instance. Minimum of 8 characters."
