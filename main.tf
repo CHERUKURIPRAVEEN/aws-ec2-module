@@ -121,7 +121,15 @@ resource "aws_instance" "this" {
   vpc_security_group_ids = var.security_groups
   key_name               = var.key_pair
   count                  = var.number_of_instances
-  user_data = templatefile("${path.root}/scripts/userdata/${var.user_data_template_name}.sh",
+  monitoring             = var.detailed_monitoring
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  user_data = templatefile("${path.module}/scripts/userdata/${var.user_data_template_name}.sh",
     {
       environment = var.environment
     }

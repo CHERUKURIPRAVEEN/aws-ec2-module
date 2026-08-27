@@ -231,3 +231,9 @@ variable "required_private_subnet_name" {
   type        = string
   default     = ""
 }
+
+variable "detailed_monitoring" {
+  description = "Enable detailed 1-minute EC2 monitoring."
+  type        = bool
+  default     = false
+}
