@@ -115,7 +115,6 @@ locals {
 resource "aws_instance" "this" {
   ami                    = var.ami_id != null ? var.ami_id : data.aws_ami.this[0].id
   instance_type          = var.instance_type
-  iam_instance_profile   = local.instance_role
   subnet_id              = local.selected_subnet_id
   vpc_security_group_ids = var.security_groups
   key_name               = var.key_pair
