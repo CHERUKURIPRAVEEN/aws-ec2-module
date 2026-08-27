@@ -182,7 +182,7 @@ variable "instance_role" {
 
 variable "security_groups" {
   description = "Security Group to be included on the EC2 instance."
-  type        = list(any)
+  type        = list(string)
   default     = []
 }
 
@@ -198,8 +198,8 @@ variable "number_of_instances" {
   default     = 1
 
   validation {
-    condition     = can(regex("^[0-9]{1,2}$", var.number_of_instances))
-    error_message = "Number of instances value should be number."
+    condition     = var.number_of_instances >= 1 && var.number_of_instances <= 99
+    error_message = "number_of_instances must be between 1 and 99."
   }
 }
 
@@ -213,6 +213,11 @@ variable "os_disk_size" {
   description = "Size of the OS disk in GB"
   type        = number
   default     = 30
+
+  validation {
+    condition     = var.os_disk_size >= 8
+    error_message = "os_disk_size must be at least 8 GiB."
+  }
 }
 
 variable "required_public_subnet_name" {
