@@ -23,7 +23,7 @@ data "aws_ami" "this" {
 #local for tags to be applied to EC2 instance
 locals {
   # local to create a map of tags to be applied to EC2 instance by merging the default tags with the user provided tags
-  tags = ({
+  mandatory_tags = ({
     application      = var.application
     application_code = var.application_code
     environment      = var.environment
@@ -148,9 +148,13 @@ resource "aws_instance" "this" {
     }
   }
 
-  tags = merge({
-    Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-${format("%02d", count.index + 1)}")
-  }, var.tags, local.tags)
+  tags = merge(
+    var.tags,
+    local.mandatory_tags,
+    {
+      Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-${format("%02d", count.index + 1)}")
+    }
+  )
 
   root_block_device {
     delete_on_termination = true
@@ -158,9 +162,13 @@ resource "aws_instance" "this" {
     volume_type           = "gp3"
     volume_size           = var.os_disk_size
 
-    tags = merge({
-      Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-osdisk")
-    }, local.tags, var.tags)
+    tags = merge(
+      var.tags,
+      local.mandatory_tags,
+      {
+        Name = upper("${var.environment}-${var.environment_code}-${var.application_code}-osdisk")
+      }
+    )
   }
 
 }
