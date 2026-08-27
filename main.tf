@@ -122,6 +122,7 @@ resource "aws_instance" "this" {
   key_name               = var.key_pair
   count                  = var.number_of_instances
   monitoring             = var.detailed_monitoring
+  ebs_optimized          = var.ebs_optimized
 
   metadata_options {
     http_endpoint               = "enabled"

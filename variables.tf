@@ -237,3 +237,9 @@ variable "detailed_monitoring" {
   type        = bool
   default     = false
 }
+
+variable "ebs_optimized" {
+  description = "Whether the EC2 instance is EBS optimized."
+  type        = bool
+  default     = true
+}
