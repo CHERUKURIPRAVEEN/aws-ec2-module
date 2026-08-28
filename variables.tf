@@ -235,7 +235,7 @@ variable "required_private_subnet_name" {
 variable "detailed_monitoring" {
   description = "Enable detailed 1-minute EC2 monitoring."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "ebs_optimized" {
