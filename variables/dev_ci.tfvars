@@ -18,3 +18,5 @@ key_pair                     = "tf-key-pair"
 number_of_instances          = 1
 required_private_subnet_name = "public"
 application_code             = "TF"
+detailed_monitoring          = true
+ebs_optimized                = false
