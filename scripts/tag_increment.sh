@@ -4,14 +4,46 @@ set -euo pipefail
 
 REMOTE="origin"
 
-echo "Fetching latest tags..."
-git fetch --tags "$REMOTE"
+echo "========================================"
+echo "Terraform Module Release"
+echo "========================================"
 
-# Get latest tag matching v*.*.*
-LATEST_TAG=$(git tag --list "v*.*.*" --sort=-v:refname | head -n1)
+# ------------------------------------------------------------
+# Validate required environment variables
+# ------------------------------------------------------------
+
+if [[ -z "${PAT_TOKEN:-}" ]]; then
+    echo "ERROR: PAT_TOKEN is not set."
+    exit 1
+fi
+
+# ------------------------------------------------------------
+# Fetch all tags
+# ------------------------------------------------------------
+
+echo "Fetching latest tags..."
+
+git fetch --tags --force "$REMOTE"
+
+# ------------------------------------------------------------
+# Find latest semantic version tag
+# Expected format: vMAJOR.MINOR.PATCH
+# ------------------------------------------------------------
+
+LATEST_TAG=$(
+    git tag --list 'v*.*.*' --sort=-v:refname |
+    grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+    head -n1 || true
+)
+
+# ------------------------------------------------------------
+# Calculate next version
+# ------------------------------------------------------------
 
 if [[ -z "$LATEST_TAG" ]]; then
-    echo "No existing tags found. Starting from v0.1.0"
+    echo "No existing semantic version tags found."
+    echo "Starting from v0.1.0"
+
     NEW_TAG="v0.1.0"
 else
     echo "Latest tag: $LATEST_TAG"
@@ -20,24 +52,49 @@ else
 
     IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
 
-    # Increment minor version
+    # Increment MINOR version
     MINOR=$((MINOR + 1))
     PATCH=0
 
     NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
 fi
 
-echo "Creating tag: $NEW_TAG"
+echo "Next release: $NEW_TAG"
 
-git tag "$NEW_TAG"
+# ------------------------------------------------------------
+# Protect against duplicate tag
+# ------------------------------------------------------------
 
-git remote set-url origin \
-  https://x-access-token:${PAT_TOKEN}@github.com/CHERUKURIPRAVEEN/aws-ec2-module.git
+if git ls-remote --exit-code --tags "$REMOTE" "refs/tags/$NEW_TAG" >/dev/null 2>&1; then
+    echo "ERROR: Tag $NEW_TAG already exists on remote."
+    exit 1
+fi
 
-git push origin "$NEW_TAG"
+# ------------------------------------------------------------
+# Configure Git identity
+# ------------------------------------------------------------
 
-echo "Pushing tag to $REMOTE..."
+git config user.name "github-actions[bot]"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-git push "$REMOTE" "$NEW_TAG"
+# ------------------------------------------------------------
+# Create annotated tag
+# ------------------------------------------------------------
 
-echo "Successfully created and pushed $NEW_TAG"
+echo "Creating annotated tag: $NEW_TAG"
+
+git tag -a "$NEW_TAG" -m "Release $NEW_TAG"
+
+# ------------------------------------------------------------
+# Push tag using GitHub token
+# ------------------------------------------------------------
+
+echo "Pushing $NEW_TAG to $REMOTE..."
+
+git push \
+    "https://x-access-token:${PAT_TOKEN}@github.com/CHERUKURIPRAVEEN/aws-ec2-module.git" \
+    "$NEW_TAG"
+
+echo "========================================"
+echo "Successfully released $NEW_TAG"
+echo "========================================"
