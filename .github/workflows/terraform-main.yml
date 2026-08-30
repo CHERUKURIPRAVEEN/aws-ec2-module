@@ -75,7 +75,7 @@ jobs:
 
       - name: Terraform Plan
         run: |
-          terraform plan -var-file=variables/dev_ci.tfvars -out=tfplan
+          terraform plan -var-file=variables/test.tfvars -out=tfplan
       
       - name: Show Terraform Plan
         run: terraform show -no-color tfplan
@@ -86,7 +86,7 @@ jobs:
       - name: Terraform Destroy
         run: |
           terraform destroy \
-            -var-file=variables/dev_ci.tfvars \
+            -var-file=variables/test.tfvars \
             -auto-approve
   
   release:

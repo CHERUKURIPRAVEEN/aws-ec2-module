@@ -5,22 +5,18 @@ variable "region" {
 }
 
 variable "ami_name" {
-  description = "AMI Name"
+  description = "AMI name pattern used to discover the most recent AMI when ami_id is not provided."
   type        = string
   default     = "ubuntu"
 
   validation {
-    condition = (
-      var.ami_id != null ||
-      var.ami_name != null
-    )
-
-    error_message = "ami_name must be provided when ami_id is not specified."
+    condition     = var.ami_id != null || trimspace(var.ami_name) != ""
+    error_message = "ami_name must not be empty when ami_id is not provided."
   }
 }
 
 variable "ami_id" {
-  description = "AMI ID to use for the EC2 instance. If provided, AMI lookup is skipped."
+  description = "AMI ID to use for the EC2 instance. When provided, ami_name and ami_owner are not used."
   type        = string
   default     = null
 
@@ -30,27 +26,30 @@ variable "ami_id" {
       can(regex("^ami-[0-9a-fA-F]+$", var.ami_id))
     )
 
-    error_message = "ami_id must be a valid AWS AMI ID."
+    error_message = "ami_id must be a valid AWS AMI ID such as ami-0123456789abcdef0."
   }
 }
 
 variable "ami_owner" {
-  description = "AWS account ID that owns the AMI. Used only when ami_id is not provided."
+  description = "AWS account ID that owns the AMI. Required when ami_id is not provided."
   type        = string
   default     = null
 
   validation {
     condition = (
-      var.ami_owner == null ||
-      can(regex("^[0-9]{12}$", var.ami_owner))
+      var.ami_id != null ||
+      (
+        var.ami_owner != null &&
+        can(regex("^[0-9]{12}$", var.ami_owner))
+      )
     )
 
-    error_message = "ami_owner must be a valid 12-digit AWS account ID."
+    error_message = "ami_owner must be a valid 12-digit AWS account ID when ami_id is not provided."
   }
 }
 
 variable "application" {
-  description = "Application tag value for the EC2 instance. Minimum of 8 characters."
+  description = "Application tag value for the EC2 instance. Minimum of 7 characters."
   type        = string
 
   validation {
@@ -60,7 +59,7 @@ variable "application" {
 }
 
 variable "application_code" {
-  description = "Application code for the EC2 instance. Minimum of 8 characters."
+  description = "Application code for the EC2 instance. Minimum of 3 characters."
   type        = string
 
   validation {

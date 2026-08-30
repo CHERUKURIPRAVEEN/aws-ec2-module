@@ -105,11 +105,13 @@ locals {
   ] : []
 
   # IMPORTANT: choose based on what user passed
-  selected_subnet_id = local.public_requested ? (
-    local.public_subnets[0].id
-    ) : local.private_requested ? (
-    local.private_subnets[0].id
-  ) : null
+  selected_subnet_id = (
+    local.public_requested && length(local.public_subnets) > 0
+    ? local.public_subnets[0].id
+    : local.private_requested && length(local.private_subnets) > 0
+    ? local.private_subnets[0].id
+    : null
+  )
 }
 
 resource "aws_instance" "this" {
