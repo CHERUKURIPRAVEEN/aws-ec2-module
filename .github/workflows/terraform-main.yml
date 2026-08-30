@@ -83,6 +83,9 @@ jobs:
     permissions: 
       contents: write
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+  
       - name: Create Release
         id: version
         run: |
