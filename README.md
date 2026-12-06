@@ -674,11 +674,13 @@ The module uses Git tags for versioning.
 Example:
 
 ```text
-v0.16.0
-   ↓
-v0.17.0
-   ↓
 v0.18.0
+   ↓
+v0.19.0
+   ↓
+v0.20.0
+   ↓
+v0.21.0
 ```
 
 The repository contains an automated release script:
@@ -906,7 +908,7 @@ Potential improvements for future releases include:
 
 # 📦 Current Release
 
-**Version:** `v0.18.0`
+**Version:** `v0.21.0`
 
 The module is currently integration-tested through the repository's GitHub Actions pipeline.
 
