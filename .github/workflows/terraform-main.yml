@@ -54,11 +54,14 @@ jobs:
         uses: ./.github/actions/checkov
 
       - name: Checkov Scan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        shell: bash
         run: |
-          $HOME/.checkov-env/bin/checkov \
-            -d . \
+          checkov -d . \
             --framework terraform \
-            --skip-path aws/dist
+            --skip-path aws/dist \
+            --skip-path .terraform \
+            --compact
 
       - name: Terraform Plan
         run: |
