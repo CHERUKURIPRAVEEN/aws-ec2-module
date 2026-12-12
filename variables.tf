@@ -198,6 +198,12 @@ variable "number_of_instances" {
   }
 }
 
+variable "user_data" {
+  description = "Custom EC2 user data script"
+  type        = string
+  default     = null
+}
+
 variable "user_data_template_name" {
   description = "Name of the user data template file (without extension)"
   type        = string

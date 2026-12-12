@@ -132,7 +132,7 @@ resource "aws_instance" "this" {
     http_put_response_hop_limit = 1
   }
 
-  user_data = templatefile("${path.module}/scripts/userdata/${var.user_data_template_name}.sh",
+  user_data = var.user_data != null ? var.user_data : templatefile("${path.module}/scripts/userdata/${var.user_data_template_name}.sh",
     {
       environment = var.environment
     }
