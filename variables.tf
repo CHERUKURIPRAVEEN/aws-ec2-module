@@ -161,10 +161,6 @@ variable "required_vpc_name" {
   type        = string
   default     = "MANAGEMENT_VPC"
 
-  validation {
-    condition     = contains(["MANAGEMENT_VPC", "DEV_VPC", "STAGE_VPC", "PREPROD_VPC", "PRODUCTION_VPC", "TF_VPC"], var.required_vpc_name)
-    error_message = "VPC name should be one of the allowed values."
-  }
 }
 
 variable "instance_type" {
