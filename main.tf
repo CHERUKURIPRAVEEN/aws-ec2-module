@@ -89,8 +89,6 @@ locals {
   public_requested  = trimspace(var.required_public_subnet_name) != ""
   private_requested = trimspace(var.required_private_subnet_name) != ""
 
-  both_passed = local.public_requested && local.private_requested
-
   public_subnet_ids = (
     local.public_requested
     ? data.aws_subnets.public[0].ids
@@ -143,15 +141,19 @@ resource "aws_instance" "this" {
   )
 
   lifecycle {
-
     precondition {
-      condition     = local.both_passed == false
-      error_message = "Pass either required_public_subnet_name OR required_private_subnet_name, not both."
+      condition     = local.public_requested != local.private_requested
+      error_message = "Provide exactly one required_public_subnet_name or required_private_subnet_name."
     }
 
     precondition {
-      condition     = local.selected_subnet_id != null
-      error_message = "No matching subnet found for selected AZ."
+      condition     = length(local.selected_subnet_ids) > 0
+      error_message = "No matching subnet found for the selected VPC, subnet name and availability zone."
+    }
+
+    precondition {
+      condition     = length(local.selected_subnet_ids) <= 1
+      error_message = "Multiple matching subnets found for the selected availability zone."
     }
   }
 
