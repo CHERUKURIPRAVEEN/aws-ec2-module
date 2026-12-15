@@ -59,12 +59,11 @@ data "aws_subnets" "public" {
     name   = "tag:Name"
     values = [upper("${data.aws_vpc.this.id}-subnet-${var.required_public_subnet_name}-*")]
   }
-}
 
-data "aws_subnet" "public" {
-  for_each = local.public_requested ? toset(data.aws_subnets.public[0].ids) : toset([])
-
-  id = each.value
+  filter {
+    name   = "availability-zone"
+    values = [var.availability_zone]
+  }
 }
 
 data "aws_subnets" "private" {
@@ -79,37 +78,42 @@ data "aws_subnets" "private" {
     name   = "tag:Name"
     values = [upper("${data.aws_vpc.this.id}-subnet-${var.required_private_subnet_name}-*")]
   }
-}
 
-data "aws_subnet" "private" {
-  for_each = local.private_requested ? toset(data.aws_subnets.private[0].ids) : toset([])
-  id       = each.value
+  filter {
+    name   = "availability-zone"
+    values = [var.availability_zone]
+  }
 }
-
 
 locals {
-
   public_requested  = trimspace(var.required_public_subnet_name) != ""
   private_requested = trimspace(var.required_private_subnet_name) != ""
 
   both_passed = local.public_requested && local.private_requested
 
-  public_subnets = local.public_requested ? [
-    for s in data.aws_subnet.public :
-    s if s.availability_zone == var.availability_zone
-  ] : []
+  public_subnet_ids = (
+    local.public_requested
+    ? data.aws_subnets.public[0].ids
+    : []
+  )
 
-  private_subnets = local.private_requested ? [
-    for s in data.aws_subnet.private :
-    s if s.availability_zone == var.availability_zone
-  ] : []
+  private_subnet_ids = (
+    local.private_requested
+    ? data.aws_subnets.private[0].ids
+    : []
+  )
 
-  # IMPORTANT: choose based on what user passed
+  selected_subnet_ids = (
+    local.public_requested
+    ? local.public_subnet_ids
+    : local.private_requested
+    ? local.private_subnet_ids
+    : []
+  )
+
   selected_subnet_id = (
-    local.public_requested && length(local.public_subnets) > 0
-    ? local.public_subnets[0].id
-    : local.private_requested && length(local.private_subnets) > 0
-    ? local.private_subnets[0].id
+    length(local.selected_subnet_ids) == 1
+    ? local.selected_subnet_ids[0]
     : null
   )
 }
